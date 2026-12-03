@@ -13,6 +13,9 @@ on:
       days:
         description: "optional: dates YYYY-MM-DD separated by spaces (backfill); empty = yesterday"
         default: ""
+      wiki_start:
+        description: "optional: Wikipedia backfill start YYYY-MM-DD; empty = last 60 days"
+        default: ""
 
 permissions:
   contents: read
@@ -44,6 +47,11 @@ jobs:
         env:
           DAYS: ${{ github.event.inputs.days }}
         run: python -I engine/monitor/collect.py data $DAYS
+      - name: Wikipedia signal
+        continue-on-error: true          # never blocks the GDELT collection
+        env:
+          WIKI_START: ${{ github.event.inputs.wiki_start }}
+        run: python -I engine/monitor/wiki.py data $WIKI_START
       - name: Report
         run: python -I engine/monitor/report.py data
       - name: Save to data repo
