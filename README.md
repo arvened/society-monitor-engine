@@ -1,0 +1,10 @@
+# society-monitor-engine
+
+Daily monitor of the state of society by location. Engine only; data lives in the private `society-monitor-data` repo.
+
+- Source: [GDELT Project](https://www.gdeltproject.org) daily event files (free for commercial use with attribution).
+- `monitor/collect.py`: aggregates every country and region (ADM1) per day: events, articles, average tone, Goldstein scale, conflict share.
+- `monitor/report.py`: writes `status/latest.md` for the pilot countries (Ukraine, Poland, Germany).
+- `.github/workflows/collect.yml`: runs daily; manual run with dates = backfill.
+
+Tone measures how world news describes events in a place, not measured public mood. It becomes a mood index only after checking against independent polls.
