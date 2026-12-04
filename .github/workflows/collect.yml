@@ -21,7 +21,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: society-monitor
+  group: society-monitor-data-write
   cancel-in-progress: false
 
 env:
@@ -62,7 +62,8 @@ jobs:
           git add -A
           if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
           git commit -q -m "data $(date -u +%F)"
-          git push -q
+          for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 5; done
+          exit 1
 
   # Public showcase (GitHub Pages, Source = GitHub Actions). Data is shown with a 7-day delay.
   # Runs after collection; if Pages is not enabled yet, only this job fails, data is already saved.

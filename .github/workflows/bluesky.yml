@@ -1,0 +1,59 @@
+name: Bluesky sample
+
+# Every 3 hours: listen to the public Bluesky stream for a few minutes, save counts only.
+# 8 samples a day spread over the clock. Saves to the private data repo (same DATA_TOKEN).
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: "minutes to listen"
+        default: "5"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: society-monitor-data-write
+  cancel-in-progress: false
+
+env:
+  DATA_REPO: ${{ vars.DATA_REPO || format('{0}/society-monitor-data', github.repository_owner) }}
+
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: engine
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet "websockets>=13,<16"
+      - name: Sample
+        env:
+          MINUTES: ${{ github.event.inputs.minutes || '5' }}
+        run: python -I engine/monitor/bluesky.py out "$MINUTES"
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ env.DATA_REPO }}
+          token: ${{ secrets.DATA_TOKEN }}
+          path: data
+      - name: Save to data repo
+        run: |
+          mkdir -p data/bluesky
+          for f in out/bluesky/*.csv; do
+            t="data/bluesky/$(basename "$f")"
+            if [ -f "$t" ]; then tail -n +2 "$f" >> "$t"; else cp "$f" "$t"; fi
+          done
+          cd data
+          git config user.name "society-monitor-bot"
+          git config user.email "society-monitor-bot@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && exit 0
+          git commit -q -m "bluesky $(date -u +%FT%H:%M)"
+          for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 5; done
+          exit 1
