@@ -55,6 +55,9 @@ jobs:
       - name: App Store top charts
         continue-on-error: true
         run: python -I engine/monitor/appstore.py data
+      - name: EU consumer confidence (Eurostat)
+        continue-on-error: true
+        run: python -I engine/monitor/eurostat.py data
       - name: Report
         run: python -I engine/monitor/report.py data
       - name: Save to data repo
