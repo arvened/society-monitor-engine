@@ -52,6 +52,9 @@ jobs:
         env:
           WIKI_START: ${{ github.event.inputs.wiki_start }}
         run: python -I engine/monitor/wiki.py data $WIKI_START
+      - name: App Store top charts
+        continue-on-error: true
+        run: python -I engine/monitor/appstore.py data
       - name: Report
         run: python -I engine/monitor/report.py data
       - name: Save to data repo

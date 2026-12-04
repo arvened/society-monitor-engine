@@ -1,6 +1,6 @@
 name: Bluesky sample
 
-# Every 3 hours: listen to the public Bluesky stream for a few minutes, save counts only.
+# Every 3 hours: listen to the public Bluesky stream for 10 minutes, save counts only.
 # 8 samples a day spread over the clock. Saves to the private data repo (same DATA_TOKEN).
 on:
   schedule:
@@ -9,7 +9,7 @@ on:
     inputs:
       minutes:
         description: "minutes to listen"
-        default: "5"
+        default: "10"
 
 permissions:
   contents: read
@@ -35,7 +35,7 @@ jobs:
       - run: pip install --quiet "websockets>=13,<16"
       - name: Sample
         env:
-          MINUTES: ${{ github.event.inputs.minutes || '5' }}
+          MINUTES: ${{ github.event.inputs.minutes || '10' }}
         run: python -I engine/monitor/bluesky.py out "$MINUTES"
       - uses: actions/checkout@v4
         with:
